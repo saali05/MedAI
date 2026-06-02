@@ -23,7 +23,11 @@ from .models import Transcription
 
 from .models import AudioRecord, Transcript, ClinicalDocument
 from .ai_pipeline import transcribe_audio, process_nlp, structure_clinical_document
-# REPLACE with this
+
+
+from django.db.models import Count
+from django.utils import timezone
+import datetime
 
 # gpt
 from django.contrib.admin.views.decorators import staff_member_required
@@ -906,3 +910,81 @@ def transcription_detail(request, pk):
 def transcription_list(request):
     transcriptions = Transcription.objects.order_by('-created_at')
     return render(request, 'transcription/list.html', {'transcriptions': transcriptions})
+
+
+def search_patient(request):
+    query = request.GET.get('q', '').strip()
+    results = []
+    if query:
+        results = Transcription.objects.filter(
+            patient_name__icontains=query
+        ).values('patient_name').distinct()
+    return render(request, 'transcription/search.html', {
+        'results': results,
+        'query': query
+    })
+
+def patient_history(request, patient_name):
+    records = Transcription.objects.filter(
+        patient_name__icontains=patient_name
+    ).order_by('-created_at')
+    return render(request, 'transcription/patient_history.html', {
+        'records': records,
+        'patient_name': patient_name
+    })
+
+def edit_transcription(request, pk):
+    t = get_object_or_404(Transcription, pk=pk)
+    if request.method == 'POST':
+        t.patient_name         = request.POST.get('patient_name', t.patient_name)
+        t.patient_age          = request.POST.get('patient_age', t.patient_age)
+        t.patient_gender       = request.POST.get('patient_gender', t.patient_gender)
+        t.patient_contact      = request.POST.get('patient_contact', t.patient_contact)
+        t.chief_complaint      = request.POST.get('chief_complaint', '')
+        t.present_illness      = request.POST.get('present_illness', '')
+        t.diagnosis            = request.POST.get('diagnosis', '')
+        t.prescription         = request.POST.get('prescription', '')
+        t.treatment_plan       = request.POST.get('treatment_plan', '')
+        t.follow_up            = request.POST.get('follow_up', '')
+        t.vitals               = request.POST.get('vitals', '')
+        t.past_medical_history = request.POST.get('past_medical_history', '')
+        t.save()
+        messages.success(request, 'Transcription updated successfully!')
+        return redirect('transcription_detail', pk=pk)
+    return render(request, 'transcription/edit.html', {'t': t})
+
+def dashboard(request):
+    today  = timezone.now().date()
+    week   = today - datetime.timedelta(days=7)
+    month  = today - datetime.timedelta(days=30)
+
+    stats = {
+        'total':      Transcription.objects.count(),
+        'today':      Transcription.objects.filter(created_at__date=today).count(),
+        'this_week':  Transcription.objects.filter(created_at__date__gte=week).count(),
+        'this_month': Transcription.objects.filter(created_at__date__gte=month).count(),
+    }
+    recent = Transcription.objects.order_by('-created_at')[:5]
+    return render(request, 'transcription/dashboard.html', {
+        'stats': stats, 'recent': recent
+    })
+
+def share_report(request, pk):
+    t = get_object_or_404(Transcription, pk=pk)
+    phone = request.POST.get('phone')
+    
+    from twilio.rest import Client
+    client = Client(os.environ.get('TWILIO_SID'), os.environ.get('TWILIO_TOKEN'))
+    client.messages.create(
+        from_='whatsapp:+14155238886',
+        to=f'whatsapp:+91{phone}',
+        body=f"""
+            DocAI Medical Report
+            Patient: {t.patient_name}
+            Diagnosis: {t.diagnosis}
+            Prescription: {t.prescription}
+            Follow Up: {t.follow_up}
+            """
+        )
+    messages.success(request, f'Report sent to {phone}')
+    return redirect('transcription_detail', pk=pk)

@@ -411,10 +411,17 @@ def _build_pdf(buffer, patient_name, record_id, created_at, fields,
 
 def generate_pdf(doc):
     try:
-        user = doc.transcript.audio.doctor
-        doctor_name = f"Dr. {user.get_full_name() or user.username}"
+        user    = doc.transcript.audio.doctor
+        profile = user.doctorprofile
+        doctor_name = f"Dr. {profile.full_name or user.get_full_name() or user.username}"
+        doctor_qual = profile.qualification or "MBBS, MD (Medicine)"
+        doctor_reg  = f"Reg. No.: {profile.reg_number}" if profile.reg_number else ""
+        hospital    = profile.hospital or ""
     except Exception:
-        doctor_name = "Doctor"
+        doctor_name = f"Dr. {user.username}"
+        doctor_qual = "MBBS, MD (Medicine)"
+        doctor_reg  = ""
+        hospital    = ""
 
     buf = io.BytesIO()
     _build_pdf(
@@ -423,9 +430,12 @@ def generate_pdf(doc):
         record_id=doc.pk,
         created_at=doc.created_at,
         doctor_name=doctor_name,
-        patient_age=transcription.patient_age or '',
-        patient_gender=transcription.patient_gender or '',
-        patient_contact=transcription.patient_contact or '',
+        doctor_qual=doctor_qual,
+        doctor_reg=doctor_reg,
+        hospital=hospital,
+        patient_age=getattr(doc, 'patient_age', ''),
+        patient_gender=getattr(doc, 'patient_gender', ''),
+        patient_contact=getattr(doc, 'patient_contact', ''),
         fields={
             "Chief Complaint": doc.chief_complaint,
             "History":         doc.history,
@@ -441,11 +451,20 @@ def generate_pdf(doc):
 
 
 def export_transcription_pdf(transcription, user=None):
-    """Transcription -> HttpResponse PDF download."""
+    doctor_name = "Doctor"
+    doctor_qual = "MBBS, MD (Medicine)"
+    doctor_reg  = ""
+    hospital    = ""
+
     if user:
-        doctor_name = f"Dr. {user.get_full_name() or user.username}"
-    else:
-        doctor_name = "Doctor"
+        try:
+            profile     = user.doctorprofile
+            doctor_name = f"Dr. {profile.full_name or user.get_full_name() or user.username}"
+            doctor_qual = profile.qualification or "MBBS, MD (Medicine)"
+            doctor_reg  = f"Reg. No.: {profile.reg_number}" if profile.reg_number else ""
+            hospital    = profile.hospital or ""
+        except Exception:
+            doctor_name = f"Dr. {user.get_full_name() or user.username}"
 
     buf = io.BytesIO()
     _build_pdf(
@@ -454,7 +473,9 @@ def export_transcription_pdf(transcription, user=None):
         record_id=transcription.id,
         created_at=transcription.created_at,
         doctor_name=doctor_name,
-        # ↓↓↓ THESE 3 LINES ARE MISSING — ADD THEM ↓↓↓
+        doctor_qual=doctor_qual,
+        doctor_reg=doctor_reg,
+        hospital=hospital,
         patient_age=transcription.patient_age or '',
         patient_gender=transcription.patient_gender or '',
         patient_contact=transcription.patient_contact or '',

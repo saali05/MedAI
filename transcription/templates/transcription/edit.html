@@ -1,0 +1,224 @@
+{% extends "transcription/base.html" %}
+{% block title %}Edit Transcription #{{ t.id }}{% endblock %}
+
+{% block content %}
+<style>
+.edit-container { max-width: 860px; margin: auto; padding: 30px 20px; }
+.edit-title { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+.edit-sub { color: var(--slate); margin-bottom: 28px; font-size: 14px; }
+
+.section-label {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: #14b8a6; margin-bottom: 16px; margin-top: 28px;
+}
+
+.form-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 8px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label {
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: #94a3b8;
+}
+
+.form-group input,
+.form-group textarea {
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: white;
+    color: #1e293b;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #14b8a6;
+    box-shadow: 0 0 0 3px rgba(20,184,166,0.1);
+}
+
+.form-group textarea { min-height: 90px; }
+
+.form-group label {
+    font-size: 12px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: #334155;
+}
+
+.divider {
+    height: 1px;
+    background: rgba(255,255,255,0.06);
+    margin: 24px 0;
+}
+
+.btn-row {
+    display: flex; gap: 12px;
+    margin-top: 28px; align-items: center;
+}
+
+.btn-save {
+    padding: 14px 32px; border: none;
+    border-radius: 12px; background: #14b8a6;
+    color: white; font-size: 15px;
+    font-weight: 700; cursor: pointer;
+    transition: opacity 0.2s;
+}
+.btn-save:hover { opacity: 0.85; }
+
+.btn-cancel {
+    padding: 14px 24px; border-radius: 12px;
+    background: rgba(255,255,255,0.06);
+    color: #94a3b8; text-decoration: none;
+    font-size: 15px; font-weight: 600;
+}
+
+.btn-export {
+    margin-left: auto;
+    padding: 14px 24px; border-radius: 12px;
+    background: #1e40af; color: white;
+    text-decoration: none; font-size: 14px;
+    font-weight: 600;
+}
+
+.card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+{% if messages %}
+.alert {
+    padding: 14px 18px; border-radius: 12px;
+    margin-bottom: 20px;
+    background: rgba(20,184,166,0.15);
+    border: 1px solid #14b8a6;
+    color: #14b8a6; font-size: 14px;
+}
+{% endif %}
+</style>
+
+<div class="edit-container">
+
+    <a href="{% url 'transcription_detail' t.id %}"
+       style="color:var(--slate);text-decoration:none;font-size:14px;
+              display:inline-block;margin-bottom:20px;">
+        ← Back to Report
+    </a>
+
+    <div class="edit-title">✏️ Edit Transcription</div>
+    <div class="edit-sub">
+        Record #{{ t.id|stringformat:"05d" }} &nbsp;·&nbsp;
+        {{ t.created_at|date:"d M Y, H:i" }}
+    </div>
+
+    {% if messages %}
+        {% for msg in messages %}
+            <div class="alert">✅ {{ msg }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="card">
+
+            <!-- Patient Info -->
+            <div class="section-label">👤 Patient Information</div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Patient Name</label>
+                    <input type="text" name="patient_name"
+                           value="{{ t.patient_name }}">
+                </div>
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="text" name="patient_age"
+                           value="{{ t.patient_age }}">
+                </div>
+                <div class="form-group">
+                    <label>Gender</label>
+                    <input type="text" name="patient_gender"
+                           value="{{ t.patient_gender }}">
+                </div>
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="text" name="patient_contact"
+                           value="{{ t.patient_contact }}">
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Clinical Fields -->
+            <div class="section-label">🩺 Clinical Summary</div>
+            <div class="form-grid">
+
+                <div class="form-group full">
+                    <label>Chief Complaint</label>
+                    <textarea name="chief_complaint">{{ t.chief_complaint }}</textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Present Illness</label>
+                    <textarea name="present_illness">{{ t.present_illness }}</textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Diagnosis</label>
+                    <textarea name="diagnosis">{{ t.diagnosis }}</textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Prescription</label>
+                    <textarea name="prescription">{{ t.prescription }}</textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Treatment Plan</label>
+                    <textarea name="treatment_plan">{{ t.treatment_plan }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Follow Up</label>
+                    <textarea name="follow_up">{{ t.follow_up }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Vitals</label>
+                    <textarea name="vitals">{{ t.vitals }}</textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label>Past Medical History</label>
+                    <textarea name="past_medical_history">{{ t.past_medical_history }}</textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button type="submit" class="btn-save">💾 Save Changes</button>
+            <a href="{% url 'transcription_detail' t.id %}" class="btn-cancel">
+                Cancel
+            </a>
+            <a href="{% url 'export_pdf' t.id %}" class="btn-export">
+                📄 Export PDF
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}

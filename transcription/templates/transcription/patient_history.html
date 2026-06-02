@@ -1,0 +1,132 @@
+{% extends "transcription/base.html" %}
+{% block content %}
+
+<style>
+.history-container { max-width: 900px; margin: auto; padding: 30px 20px; }
+.history-title { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.history-sub { color: var(--slate); margin-bottom: 28px; }
+.record-card {
+    background: var(--surface);
+    border-radius: 16px; padding: 22px 26px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+.record-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; margin-bottom: 14px;
+}
+.record-date { color: var(--slate); font-size: 13px; }
+.record-id {
+    background: rgba(59,130,246,0.15);
+    color: #60a5fa; padding: 4px 10px;
+    border-radius: 8px; font-size: 12px;
+    font-weight: 600;
+}
+.fields-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-bottom: 16px;
+}
+.field-item {}
+.field-label {
+    font-size: 11px; font-weight: 700;
+    text-transform: uppercase;
+    color: #14b8a6; margin-bottom: 4px;
+}
+.field-value { font-size: 13px; color: #e2e8f0; line-height: 1.5; }
+.field-empty { color: #475569; font-style: italic; font-size: 13px; }
+.action-btns { display: flex; gap: 10px; }
+.btn-view {
+    padding: 8px 16px; border-radius: 8px;
+    background: #3b82f6; color: white;
+    text-decoration: none; font-size: 13px; font-weight: 600;
+}
+.btn-pdf {
+    padding: 8px 16px; border-radius: 8px;
+    background: #1e40af; color: white;
+    text-decoration: none; font-size: 13px; font-weight: 600;
+}
+.back-link {
+    display: inline-block; margin-bottom: 24px;
+    color: var(--slate); text-decoration: none; font-size: 14px;
+}
+.empty { color: var(--slate); text-align: center; padding: 40px; }
+</style>
+
+<div class="history-container">
+
+    <a href="{% url 'search_patient' %}" class="back-link">← Back to Search</a>
+
+    <div class="history-title">👤 {{ patient_name }}</div>
+    <div class="history-sub">
+        {{ records|length }} visit(s) on record
+    </div>
+
+    {% if records %}
+        {% for t in records %}
+        <div class="record-card">
+            <div class="record-header">
+                <div>
+                    <div style="font-size:16px;font-weight:600;margin-bottom:4px;">
+                        Visit #{{ forloop.revcounter }}
+                    </div>
+                    <div class="record-date">
+                        📅 {{ t.created_at|date:"d M Y" }}
+                        &nbsp;·&nbsp;
+                        🕐 {{ t.created_at|date:"H:i" }}
+                    </div>
+                </div>
+                <span class="record-id">Record #{{ t.id|stringformat:"05d" }}</span>
+            </div>
+
+            <div class="fields-grid">
+                <div class="field-item">
+                    <div class="field-label">Chief Complaint</div>
+                    {% if t.chief_complaint %}
+                        <div class="field-value">{{ t.chief_complaint }}</div>
+                    {% else %}
+                        <div class="field-empty">Not mentioned</div>
+                    {% endif %}
+                </div>
+                <div class="field-item">
+                    <div class="field-label">Diagnosis</div>
+                    {% if t.diagnosis %}
+                        <div class="field-value">{{ t.diagnosis }}</div>
+                    {% else %}
+                        <div class="field-empty">Not mentioned</div>
+                    {% endif %}
+                </div>
+                <div class="field-item">
+                    <div class="field-label">Prescription</div>
+                    {% if t.prescription %}
+                        <div class="field-value">{{ t.prescription }}</div>
+                    {% else %}
+                        <div class="field-empty">Not mentioned</div>
+                    {% endif %}
+                </div>
+                <div class="field-item">
+                    <div class="field-label">Follow Up</div>
+                    {% if t.follow_up %}
+                        <div class="field-value">{{ t.follow_up }}</div>
+                    {% else %}
+                        <div class="field-empty">Not mentioned</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="action-btns">
+                <a href="{% url 'transcription_detail' t.id %}" class="btn-view">
+                    👁 View Full Report
+                </a>
+                <a href="{% url 'export_pdf' t.id %}" class="btn-pdf">
+                    📄 Export PDF
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty">No records found for this patient.</div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

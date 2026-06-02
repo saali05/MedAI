@@ -3,6 +3,12 @@
 # Register your models here.
 from django.contrib import admin
 from .models import AudioRecord, Transcript, ClinicalDocument
+from .models import DoctorProfile
+
+
+@admin.register(DoctorProfile)
+class DoctorProfileAdmin(admin.ModelAdmin):
+    list_display = ['user', 'full_name', 'qualification', 'reg_number', 'hospital']
 
 @admin.register(AudioRecord)
 class AudioRecordAdmin(admin.ModelAdmin):

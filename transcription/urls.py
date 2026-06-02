@@ -50,4 +50,9 @@ urlpatterns = [
     path('upload/',       views.upload_audio,         name='upload_audio'),
     path('<int:pk>/',     views.transcription_detail, name='transcription_detail'),
 
+    path('search/',                      views.search_patient,  name='search_patient'),
+    path('patient/<str:patient_name>/',  views.patient_history, name='patient_history'),
+
+    path('<int:pk>/edit/', views.edit_transcription, name='edit_transcription'),
+
 ]

@@ -1,0 +1,87 @@
+{% extends "transcription/base.html" %}
+{% block content %}
+
+<style>
+.search-container { max-width: 800px; margin: auto; padding: 30px 20px; }
+.search-title { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+.search-sub { color: var(--slate); margin-bottom: 28px; }
+.search-box {
+    display: flex; gap: 12px; margin-bottom: 30px;
+}
+.search-box input {
+    flex: 1; padding: 14px 18px;
+    border: 1px solid #cbd5e1; border-radius: 14px;
+    background: white; color: #1e293b;
+    font-size: 15px; outline: none;
+}
+.search-box input:focus {
+    border-color: #14b8a6;
+    box-shadow: 0 0 0 3px rgba(20,184,166,0.15);
+}
+.search-box button {
+    padding: 14px 24px; border: none;
+    border-radius: 14px; background: #14b8a6;
+    color: white; font-size: 15px;
+    font-weight: 600; cursor: pointer;
+}
+.result-card {
+    background: var(--surface);
+    border-radius: 16px; padding: 20px 24px;
+    margin-bottom: 14px;
+    display: flex; justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+.result-name { font-size: 18px; font-weight: 600; }
+.result-count { color: var(--slate); font-size: 13px; margin-top: 4px; }
+.view-btn {
+    padding: 10px 20px; border-radius: 10px;
+    background: #3b82f6; color: white;
+    text-decoration: none; font-size: 14px;
+    font-weight: 600;
+}
+.empty { color: var(--slate); text-align: center;
+         padding: 40px; font-size: 16px; }
+</style>
+
+<div class="search-container">
+    <div class="search-title">🔍 Patient Search</div>
+    <div class="search-sub">Search patient records by name</div>
+
+    <form method="GET" action="{% url 'search_patient' %}">
+        <div class="search-box">
+            <input
+                type="text"
+                name="q"
+                value="{{ query }}"
+                placeholder="Enter patient name..."
+                autofocus
+            >
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    {% if query %}
+        {% if results %}
+            <div style="color:var(--slate);margin-bottom:16px;font-size:14px;">
+                Found {{ results|length }} patient(s) matching "{{ query }}"
+            </div>
+            {% for r in results %}
+            <div class="result-card">
+                <div>
+                    <div class="result-name">👤 {{ r.patient_name }}</div>
+                </div>
+                <a href="{% url 'patient_history' r.patient_name %}" class="view-btn">
+                    View History →
+                </a>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                No patients found matching "{{ query }}"
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% endblock %}

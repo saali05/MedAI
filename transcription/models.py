@@ -1,6 +1,22 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 
+class DoctorProfile(models.Model):
+    user          = models.OneToOneField(User, on_delete=models.CASCADE, related_name='doctorprofile')
+    full_name     = models.CharField(max_length=200, blank=True)
+    qualification = models.CharField(max_length=200, blank=True, default='MBBS, MD (Medicine)')
+    reg_number    = models.CharField(max_length=100, blank=True)
+    hospital      = models.CharField(max_length=200, blank=True)
+
+    def __str__(self):
+        return f"Dr. {self.full_name or self.user.username}"
+
+@receiver(post_save, sender=User)
+def create_doctor_profile(sender, instance, created, **kwargs):
+    if created:
+        DoctorProfile.objects.get_or_create(user=instance)
 
 # ── Original models (kept for existing features) ──────────────────────────────
 
@@ -69,3 +85,18 @@ class Transcription(models.Model):
 
     def __str__(self):
         return f"Transcription #{self.id} — {self.patient_name or 'Unknown'} — {self.created_at:%Y-%m-%d %H:%M}"
+    
+class DoctorProfile(models.Model):
+    user          = models.OneToOneField(User, on_delete=models.CASCADE, related_name='doctorprofile')
+    full_name     = models.CharField(max_length=200, blank=True)
+    qualification = models.CharField(max_length=200, blank=True, default='MBBS, MD (Medicine)')
+    reg_number    = models.CharField(max_length=100, blank=True)
+    hospital      = models.CharField(max_length=200, blank=True)
+
+    def __str__(self):
+        return f"Dr. {self.full_name or self.user.username}"
+
+@receiver(post_save, sender=User)
+def create_doctor_profile(sender, instance, created, **kwargs):
+    if created:
+        DoctorProfile.objects.get_or_create(user=instance)
