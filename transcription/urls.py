@@ -2,57 +2,21 @@
 from .views import register_view
 from django.urls import path
 from . import views
-from .views import download_pdf
-from .views import download_docx
+from .views import export_pdf
 
 
 urlpatterns = [
-    # Dashboard
-    path('', views.dashboard, name='dashboard'),
-
-    # Upload / Record
-    path('upload/', views.upload_audio, name='upload_audio'),
-
-    # View & edit clinical document
-    path('document/<int:pk>/', views.view_document, name='view_document'),
-
-    
-    # Export routes
-    path('document/<int:pk>/export/pdf/',  views.export_pdf,  name='export_pdf'),
-    path('document/<int:pk>/export/docx/', views.export_docx, name='export_docx'),
-    # gpt
-    path(
-    'admin-dashboard/',
-    views.admin_dashboard,
-    name='admin_dashboard'
-    ),
-
-    path(
-    'register/',
-    register_view,
-    name='register'
-    ),
-
-    path(
-    'download-pdf/<int:pk>/',
-    download_pdf,
-    name='download_pdf'
-    ),
-
-    path(
-    'download-docx/<int:pk>/',
-    download_docx,
-    name='download_docx'
-    ),
-
-
-    path('',              views.transcription_list,   name='transcription_list'),
-    path('upload/',       views.upload_audio,         name='upload_audio'),
-    path('<int:pk>/',     views.transcription_detail, name='transcription_detail'),
-
-    path('search/',                      views.search_patient,  name='search_patient'),
-    path('patient/<str:patient_name>/',  views.patient_history, name='patient_history'),
-
-    path('<int:pk>/edit/', views.edit_transcription, name='edit_transcription'),
+    path('',                              views.dashboard,            name='dashboard'),
+    path('upload/',                       views.upload_audio,         name='upload_audio'),
+    path('document/<int:pk>/',            views.view_document,        name='view_document'),
+    path('document/<int:pk>/export/pdf/', views.export_pdf,           name='export_pdf'),
+    path('admin-dashboard/',              views.admin_dashboard,      name='admin_dashboard'),
+    path('register/',                     register_view,              name='register'),
+    path('document/<int:pk>/download/', views.export_pdf,             name='download_pdf'),
+    path('list/',                         views.transcription_list,   name='transcription_list'),
+    path('record/<int:pk>/',              views.transcription_detail, name='transcription_detail'),
+    path('search/',                       views.search_patient,       name='search_patient'),
+    path('patient/<str:patient_name>/',   views.patient_history,      name='patient_history'),
+    path('record/<int:pk>/edit/',         views.edit_transcription,   name='edit_transcription'),
 
 ]

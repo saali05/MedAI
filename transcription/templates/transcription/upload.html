@@ -1,1449 +1,373 @@
 {% extends "transcription/base.html" %}
 
-{% block title %}
-Upload Audio — DocAI
-{% endblock %}
-
-{% block topbar_title %}
-AI Medical Transcription
-{% endblock %}
-
-{% block topbar_subtitle %}
-Upload or record doctor–patient conversations for AI-powered clinical documentation
-{% endblock %}
+{% block title %}Upload Audio — DocAI{% endblock %}
+{% block topbar_title %}AI Medical Transcription{% endblock %}
+{% block topbar_subtitle %}Upload or record doctor–patient conversations for AI-powered clinical documentation{% endblock %}
 
 {% block extra_styles %}
-
 <style>
-
-.upload-page{
-
-    display:flex;
-    flex-direction:column;
-    gap:28px;
-
-}
-
-.hero-section{
-
-    position:relative;
-
-    overflow:hidden;
-
-    background:linear-gradient(
-        135deg,
-        #2563eb,
-        #06b6d4
-    );
-
-    border-radius:36px;
-
-    padding:46px;
-
-    color:white;
-
-    box-shadow:
-        0 25px 60px rgba(37,99,235,0.22);
-
-}
-
-.hero-section::before{
-
-    content:'';
-
-    position:absolute;
-
-    width:340px;
-    height:340px;
-
-    border-radius:50%;
-
-    background:rgba(255,255,255,0.10);
-
-    top:-140px;
-    right:-140px;
-
-}
-
-.hero-content{
-
-    position:relative;
-    z-index:2;
-
-    display:flex;
-    justify-content:space-between;
-    gap:30px;
-    flex-wrap:wrap;
-
-}
-
-.hero-title{
-
-    font-size:48px;
-
-    font-weight:800;
-
-    line-height:1.1;
-
-    margin-bottom:18px;
-
-    letter-spacing:-1px;
-
-}
-
-.hero-desc{
-
-    max-width:720px;
-
-    font-size:16px;
-
-    line-height:1.9;
-
-    opacity:0.92;
-
-}
-
-.hero-stats{
-
-    display:flex;
-    gap:16px;
-    flex-wrap:wrap;
-
-    margin-top:28px;
-
-}
-
-.hero-stat{
-
-    background:rgba(255,255,255,0.12);
-
-    border:1px solid rgba(255,255,255,0.18);
-
-    backdrop-filter:blur(14px);
-
-    border-radius:22px;
-
-    padding:16px 20px;
-
-}
-
-.hero-stat-value{
-
-    font-size:28px;
-
-    font-weight:800;
-
-}
-
-.hero-stat-label{
-
-    font-size:12px;
-
-    opacity:0.85;
-
-}
-
-.upload-layout{
-
-    display:grid;
-
-    grid-template-columns:1fr 340px;
-
-    gap:28px;
-
-    align-items:start;
-
-}
-
-.main-card{
-
-    background:rgba(255,255,255,0.84);
-
-    backdrop-filter:blur(18px);
-
-    border-radius:34px;
-
-    padding:34px;
-
-    box-shadow:var(--shadow);
-
-    border:1px solid rgba(255,255,255,0.6);
-
-}
-
-.section-title{
-
-    font-size:24px;
-
-    font-weight:700;
-
-    color:var(--text);
-
-    margin-bottom:10px;
-
-}
-
-.section-sub{
-
-    color:var(--muted);
-
-    font-size:14px;
-
-    line-height:1.8;
-
-    margin-bottom:28px;
-
-}
-
-.form-grid{
-
-    display:grid;
-
-    grid-template-columns:1fr 1fr;
-
-    gap:20px;
-
-}
-
-.full-width{
-
-    grid-column:1 / -1;
-
-}
-
-.input-group{
-
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-
-}
-
-.input-label{
-
-    font-size:13px;
-
-    font-weight:700;
-
-    color:var(--text);
-
-}
-
-.form-control{
-
-    width:100%;
-
-    border:none;
-
-    outline:none;
-
-    background:#f8fafc;
-
-    border:1px solid #e2e8f0;
-
-    border-radius:20px;
-
-    padding:18px 18px;
-
-    font-size:15px;
-
-    font-family:var(--font-body);
-
-    transition:0.25s ease;
-
-    color:var(--text);
-
-}
-
-.form-control:focus{
-
-    border-color:#93c5fd;
-
-    box-shadow:
-        0 0 0 4px rgba(37,99,235,0.08);
-
-    background:white;
-
-}
-
-.form-control::placeholder{
-
-    color:#94a3b8;
-
-}
-
-.upload-zone{
-
-    position:relative;
-
-    background:#f8fafc;
-
-    border:2px dashed #bfdbfe;
-
-    border-radius:28px;
-
-    padding:48px 30px;
-
-    text-align:center;
-
-    transition:0.25s ease;
-
-    overflow:hidden;
-
-}
-
-.upload-zone:hover{
-
-    border-color:#60a5fa;
-
-    background:white;
-
-}
-
-.upload-zone input{
-
-    position:absolute;
-
-    inset:0;
-
-    opacity:0;
-
-    cursor:pointer;
-
-}
-
-.upload-icon{
-
-    width:84px;
-    height:84px;
-
-    margin:auto auto 20px;
-
-    border-radius:28px;
-
-    background:rgba(37,99,235,0.08);
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    font-size:36px;
-
-}
-
-.upload-title{
-
-    font-size:22px;
-
-    font-weight:700;
-
-    color:var(--text);
-
-    margin-bottom:10px;
-
-}
-
-.upload-desc{
-
-    color:var(--muted);
-
-    font-size:14px;
-
-    line-height:1.8;
-
-}
-
-.divider{
-
-    display:flex;
-    align-items:center;
-    gap:16px;
-
-    margin:36px 0;
-
-    color:var(--muted);
-
-    font-size:13px;
-
-    font-weight:700;
-
-}
-
-.divider::before,
-.divider::after{
-
-    content:'';
-
-    flex:1;
-
-    height:1px;
-
-    background:#e2e8f0;
-
-}
-
-.record-box{
-
-    background:linear-gradient(
-        135deg,
-        rgba(37,99,235,0.05),
-        rgba(6,182,212,0.05)
-    );
-
-    border:1px solid rgba(37,99,235,0.10);
-
-    border-radius:30px;
-
-    padding:30px;
-
-}
-
-.record-top{
-
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-
-    margin-bottom:24px;
-
-    flex-wrap:wrap;
-
-    gap:16px;
-
-}
-
-.record-title{
-
-    font-size:20px;
-
-    font-weight:700;
-
-    color:var(--text);
-
-}
-
-.record-status{
-
-    display:flex;
-    align-items:center;
-    gap:10px;
-
-    color:var(--muted);
-
-    font-size:14px;
-
-}
-
-.record-dot{
-
-    width:12px;
-    height:12px;
-
-    border-radius:50%;
-
-    background:#94a3b8;
-
-}
-
-.recording .record-dot{
-
-    background:#ef4444;
-
-    animation:pulse 1s infinite;
-
-}
-
-@keyframes pulse{
-
-    0%{
-        transform:scale(1);
-        opacity:1;
-    }
-
-    50%{
-        transform:scale(1.3);
-        opacity:0.6;
-    }
-
-    100%{
-        transform:scale(1);
-        opacity:1;
-    }
-
-}
-
-.wave-box{
-
-    height:120px;
-
-    border-radius:24px;
-
-    background:white;
-
-    border:1px solid #e2e8f0;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    margin-bottom:24px;
-
-    overflow:hidden;
-
-}
-
-.wave-animation{
-
-    display:flex;
-    align-items:center;
-    gap:8px;
-
-    height:50px;
-
-}
-
-.wave-bar{
-
-    width:8px;
-
-    background:#2563eb;
-
-    border-radius:999px;
-
-    animation:wave 1s infinite ease-in-out;
-
-}
-
-.wave-bar:nth-child(1){ height:16px; animation-delay:0s; }
-.wave-bar:nth-child(2){ height:32px; animation-delay:0.1s; }
-.wave-bar:nth-child(3){ height:22px; animation-delay:0.2s; }
-.wave-bar:nth-child(4){ height:42px; animation-delay:0.3s; }
-.wave-bar:nth-child(5){ height:18px; animation-delay:0.4s; }
-.wave-bar:nth-child(6){ height:34px; animation-delay:0.5s; }
-.wave-bar:nth-child(7){ height:24px; animation-delay:0.6s; }
-
-@keyframes wave{
-
-    0%,100%{
-        transform:scaleY(1);
-    }
-
-    50%{
-        transform:scaleY(1.6);
-    }
-
-}
-
-.record-buttons{
-
-    display:grid;
-
-    grid-template-columns:1fr 1fr;
-
-    gap:16px;
-
-}
-
-.record-btn{
-
-    border:none;
-
-    border-radius:20px;
-
-    padding:18px;
-
-    font-size:15px;
-
-    font-weight:700;
-
-    cursor:pointer;
-
-    transition:0.25s ease;
-
-}
-
-.start-btn{
-
-    background:linear-gradient(
-        135deg,
-        #10b981,
-        #06b6d4
-    );
-
-    color:white;
-
-}
-
-.stop-btn{
-
-    background:linear-gradient(
-        135deg,
-        #ef4444,
-        #f97316
-    );
-
-    color:white;
-
-}
-
-.record-btn:hover{
-
-    transform:translateY(-3px);
-
-}
-
-.record-btn:disabled{
-
-    opacity:0.5;
-
-    cursor:not-allowed;
-
-    transform:none;
-
-}
-
-audio{
-
-    width:100%;
-
-    margin-top:24px;
-
-}
-
-.submit-btn{
-
-    width:100%;
-
-    border:none;
-
-    border-radius:24px;
-
-    padding:20px;
-
-    background:linear-gradient(
-        135deg,
-        #2563eb,
-        #06b6d4
-    );
-
-    color:white;
-
-    font-size:16px;
-
-    font-weight:700;
-
-    cursor:pointer;
-
-    transition:0.25s ease;
-
-    margin-top:30px;
-
-    box-shadow:
-        0 18px 35px rgba(37,99,235,0.20);
-
-}
-
-.submit-btn:hover{
-
-    transform:translateY(-3px);
-
-}
-
-.side-column{
-
-    display:flex;
-    flex-direction:column;
-    gap:24px;
-
-}
-
-.side-card{
-
-    background:rgba(255,255,255,0.84);
-
-    backdrop-filter:blur(18px);
-
-    border-radius:30px;
-
-    padding:28px;
-
-    box-shadow:var(--shadow);
-
-}
-
-.side-title{
-
-    font-size:20px;
-
-    font-weight:700;
-
-    margin-bottom:18px;
-
-    color:var(--text);
-
-}
-
-.workflow{
-
-    display:flex;
-    flex-direction:column;
-    gap:18px;
-
-}
-
-.workflow-step{
-
-    display:flex;
-    gap:14px;
-
-}
-
-.workflow-icon{
-
-    width:44px;
-    height:44px;
-
-    border-radius:16px;
-
-    background:rgba(37,99,235,0.08);
-
-    color:#2563eb;
-
-    display:flex;
-    align-items:center;
-    justify-content:center;
-
-    font-size:18px;
-
-    flex-shrink:0;
-
-}
-
-.workflow-title{
-
-    font-size:14px;
-
-    font-weight:700;
-
-    margin-bottom:4px;
-
-    color:var(--text);
-
-}
-
-.workflow-desc{
-
-    font-size:13px;
-
-    color:var(--muted);
-
-    line-height:1.7;
-
-}
-
-.alert-box{
-
-    padding:18px;
-
-    border-radius:20px;
-
-    margin-bottom:20px;
-
-    font-size:14px;
-
-    line-height:1.7;
-
-}
-
-.alert-error{
-
-    background:rgba(239,68,68,0.08);
-
-    border:1px solid rgba(239,68,68,0.12);
-
-    color:#ef4444;
-
-}
-
-.alert-warning{
-
-    background:rgba(245,158,11,0.08);
-
-    border:1px solid rgba(245,158,11,0.12);
-
-    color:#d97706;
-
-}
-
-@media(max-width:1100px){
-
-    .upload-layout{
-
-        grid-template-columns:1fr;
-
-    }
-
-}
-
-@media(max-width:800px){
-
-    .form-grid{
-
-        grid-template-columns:1fr;
-
-    }
-
-    .hero-title{
-
-        font-size:38px;
-
-    }
-
-    .hero-section{
-
-        padding:32px;
-
-    }
-
-}
-
+.upload-page{display:flex;flex-direction:column;gap:28px;}
+.hero-section{position:relative;overflow:hidden;background:linear-gradient(135deg,#2563eb,#06b6d4);border-radius:36px;padding:46px;color:white;box-shadow:0 25px 60px rgba(37,99,235,0.22);}
+.hero-section::before{content:'';position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,0.10);top:-140px;right:-140px;}
+.hero-content{position:relative;z-index:2;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;}
+.hero-title{font-size:48px;font-weight:800;line-height:1.1;margin-bottom:18px;letter-spacing:-1px;}
+.hero-desc{max-width:720px;font-size:16px;line-height:1.9;opacity:0.92;}
+.hero-stats{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px;}
+.hero-stat{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);backdrop-filter:blur(14px);border-radius:22px;padding:16px 20px;}
+.hero-stat-value{font-size:28px;font-weight:800;}
+.hero-stat-label{font-size:12px;opacity:0.85;}
+.upload-layout{display:grid;grid-template-columns:1fr 340px;gap:28px;align-items:start;}
+.main-card{background:rgba(255,255,255,0.84);backdrop-filter:blur(18px);border-radius:34px;padding:34px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,0.6);}
+.section-title{font-size:24px;font-weight:700;color:var(--text);margin-bottom:10px;}
+.section-sub{color:var(--muted);font-size:14px;line-height:1.8;margin-bottom:28px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.input-group{display:flex;flex-direction:column;gap:10px;}
+.input-label{font-size:13px;font-weight:700;color:var(--text);}
+.form-control{width:100%;outline:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;padding:18px;font-size:15px;font-family:var(--font-body);transition:0.25s ease;color:#1e293b;box-sizing:border-box;}
+.form-control:focus{border-color:#93c5fd;box-shadow:0 0 0 4px rgba(37,99,235,0.08);background:white;}
+.form-control::placeholder{color:#94a3b8;}
+.upload-zone{position:relative;background:#f8fafc;border:2px dashed #bfdbfe;border-radius:28px;padding:48px 30px;text-align:center;transition:0.25s ease;overflow:hidden;}
+.upload-zone:hover{border-color:#60a5fa;background:white;}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.upload-icon{width:84px;height:84px;margin:auto auto 20px;border-radius:28px;background:rgba(37,99,235,0.08);display:flex;align-items:center;justify-content:center;font-size:36px;}
+.upload-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:10px;}
+.upload-desc{color:var(--muted);font-size:14px;line-height:1.8;}
+.file-selected{margin-top:12px;color:#2563eb;font-size:14px;font-weight:600;}
+.divider{display:flex;align-items:center;gap:16px;margin:36px 0;color:var(--muted);font-size:13px;font-weight:700;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#e2e8f0;}
+.record-box{background:linear-gradient(135deg,rgba(37,99,235,0.05),rgba(6,182,212,0.05));border:1px solid rgba(37,99,235,0.10);border-radius:30px;padding:30px;}
+.record-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:16px;}
+.record-title{font-size:20px;font-weight:700;color:var(--text);}
+.record-status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;}
+.record-dot{width:12px;height:12px;border-radius:50%;background:#94a3b8;transition:background 0.3s;}
+.wave-box{height:120px;border-radius:24px;background:white;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;margin-bottom:24px;overflow:hidden;}
+.wave-animation{display:flex;align-items:center;gap:8px;height:50px;}
+.wave-bar{width:8px;background:#2563eb;border-radius:999px;animation:wave 1s infinite ease-in-out;}
+.wave-bar:nth-child(1){height:16px;animation-delay:0s;}
+.wave-bar:nth-child(2){height:32px;animation-delay:0.1s;}
+.wave-bar:nth-child(3){height:22px;animation-delay:0.2s;}
+.wave-bar:nth-child(4){height:42px;animation-delay:0.3s;}
+.wave-bar:nth-child(5){height:18px;animation-delay:0.4s;}
+.wave-bar:nth-child(6){height:34px;animation-delay:0.5s;}
+.wave-bar:nth-child(7){height:24px;animation-delay:0.6s;}
+@keyframes wave{0%,100%{transform:scaleY(1);}50%{transform:scaleY(1.6);}}
+.record-buttons{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.record-btn{border:none;border-radius:20px;padding:18px;font-size:15px;font-weight:700;cursor:pointer;transition:0.25s ease;}
+.start-btn{background:linear-gradient(135deg,#10b981,#06b6d4);color:white;}
+.stop-btn{background:linear-gradient(135deg,#ef4444,#f97316);color:white;}
+.record-btn:hover{transform:translateY(-3px);}
+.record-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+audio{width:100%;margin-top:16px;border-radius:12px;}
+.submit-btn{width:100%;border:none;border-radius:24px;padding:20px;background:linear-gradient(135deg,#2563eb,#06b6d4);color:white;font-size:16px;font-weight:700;cursor:pointer;transition:0.25s ease;margin-top:30px;box-shadow:0 18px 35px rgba(37,99,235,0.20);}
+.submit-btn:hover{transform:translateY(-3px);}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;}
+.side-column{display:flex;flex-direction:column;gap:24px;}
+.side-card{background:rgba(255,255,255,0.84);backdrop-filter:blur(18px);border-radius:30px;padding:28px;box-shadow:var(--shadow);}
+.side-title{font-size:20px;font-weight:700;margin-bottom:18px;color:var(--text);}
+.workflow{display:flex;flex-direction:column;gap:18px;}
+.workflow-step{display:flex;gap:14px;}
+.workflow-icon{width:44px;height:44px;border-radius:16px;background:rgba(37,99,235,0.08);color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.workflow-title{font-size:14px;font-weight:700;margin-bottom:4px;color:var(--text);}
+.workflow-desc{font-size:13px;color:var(--muted);line-height:1.7;}
+.alert-box{padding:18px;border-radius:20px;margin-bottom:20px;font-size:14px;line-height:1.7;}
+.alert-error{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.12);color:#ef4444;}
+.alert-warning{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.12);color:#d97706;}
+@keyframes overlayPulse{0%{transform:scale(1);opacity:1;}50%{transform:scale(1.2);opacity:0.5;}100%{transform:scale(1);opacity:1;}}
+@media(max-width:1100px){.upload-layout{grid-template-columns:1fr;}}
+@media(max-width:800px){.form-grid{grid-template-columns:1fr;}.hero-title{font-size:38px;}.hero-section{padding:32px;}}
 </style>
-
 {% endblock %}
 
 {% block content %}
-
 <div class="upload-page fade-up">
 
-    <!-- HERO -->
-
     <div class="hero-section">
-
         <div class="hero-content">
-
             <div>
-
-                <div class="hero-title">
-
-                    AI Medical Audio Transcription
-
-                </div>
-
-                <div class="hero-desc">
-
-                    Upload or record doctor–patient conversations and
-                    instantly generate structured clinical summaries,
-                    prescriptions, diagnoses, and healthcare reports
-                    using AI-powered speech recognition and medical NLP.
-
-                </div>
-
+                <div class="hero-title">AI Medical Audio Transcription</div>
+                <div class="hero-desc">Upload or record doctor–patient conversations and instantly generate structured clinical summaries, prescriptions, diagnoses, and healthcare reports using AI-powered speech recognition and medical NLP.</div>
                 <div class="hero-stats">
-
-                    <div class="hero-stat">
-
-                        <div class="hero-stat-value">
-
-                            98%
-
-                        </div>
-
-                        <div class="hero-stat-label">
-
-                            AI Accuracy
-
-                        </div>
-
-                    </div>
-
-                    <div class="hero-stat">
-
-                        <div class="hero-stat-value">
-
-                            ~2m
-
-                        </div>
-
-                        <div class="hero-stat-label">
-
-                            Processing Time
-
-                        </div>
-
-                    </div>
-
-                    <div class="hero-stat">
-
-                        <div class="hero-stat-value">
-
-                            AI
-
-                        </div>
-
-                        <div class="hero-stat-label">
-
-                            Whisper Engine
-
-                        </div>
-
-                    </div>
-
+                    <div class="hero-stat"><div class="hero-stat-value">98%</div><div class="hero-stat-label">AI Accuracy</div></div>
+                    <div class="hero-stat"><div class="hero-stat-value">~2m</div><div class="hero-stat-label">Processing Time</div></div>
+                    <div class="hero-stat"><div class="hero-stat-value">AI</div><div class="hero-stat-label">Whisper Engine</div></div>
                 </div>
-
             </div>
-
         </div>
-
     </div>
 
     <div class="upload-layout">
-
-        <!-- MAIN -->
-
         <div class="main-card">
+            <div class="section-title">Upload Clinical Audio</div>
+            <div class="section-sub">Record or upload healthcare conversations securely for AI-powered medical transcription and clinical documentation generation.</div>
 
-            <div class="section-title">
-
-                Upload Clinical Audio
-
-            </div>
-
-            <div class="section-sub">
-
-                Record or upload healthcare conversations securely
-                for AI-powered medical transcription and clinical
-                documentation generation.
-
-            </div>
-
-            <form method="POST" enctype="multipart/form-data">
-
+            <!-- Regular form — works for both file upload and recording -->
+            <form id="mainForm" method="POST" enctype="multipart/form-data" action="">
                 {% csrf_token %}
 
-                <!-- ERRORS -->
-
                 {% if messages %}
-
                     {% for msg in messages %}
-
-                        <div class="alert-box alert-error">
-
-                            ⚠️ {{ msg }}
-
-                        </div>
-
+                        <div class="alert-box alert-error">⚠️ {{ msg }}</div>
                     {% endfor %}
-
                 {% endif %}
-
-                {% if form.errors %}
-
-                    <div class="alert-box alert-warning">
-
-                        <strong>Form Error:</strong>
-                        {{ form.errors }}
-
-                    </div>
-
-                {% endif %}
-
-                <!-- PATIENT DETAILS -->
 
                 <div class="form-grid">
-
                     <div class="input-group">
-
-                        <label class="input-label">
-
-                            Patient Name
-
-                        </label>
-
-                        <input type="text"
-                               name="patient_name"
-                               class="form-control"
-                               placeholder="Enter patient name"
-                               required>
-
+                        <label class="input-label">Patient Name</label>
+                        <input type="text" name="patient_name" class="form-control" placeholder="Enter patient name" required>
                     </div>
-
                     <div class="input-group">
-
-                        <label class="input-label">
-
-                            Age
-
-                        </label>
-
-                        <input type="text"
-                               name="patient_age"
-                               class="form-control"
-                               placeholder="e.g. 25">
-
+                        <label class="input-label">Age</label>
+                        <input type="text" name="patient_age" class="form-control" placeholder="e.g. 25">
                     </div>
-
                     <div class="input-group">
-
-                        <label class="input-label">
-
-                            Gender
-
-                        </label>
-
-                        <input type="text"
-                               name="patient_gender"
-                               class="form-control"
-                               placeholder="Male / Female">
-
+                        <label class="input-label">Gender</label>
+                        <input type="text" name="patient_gender" class="form-control" placeholder="Male / Female">
                     </div>
-
                     <div class="input-group">
-
-                        <label class="input-label">
-
-                            Contact Number
-
-                        </label>
-
-                        <input type="text"
-                               name="patient_contact"
-                               class="form-control"
-                               placeholder="e.g. 9876543210">
-
+                        <label class="input-label">Contact Number</label>
+                        <input type="text" name="patient_contact" class="form-control" placeholder="e.g. 9876543210">
                     </div>
-
                 </div>
 
-                <!-- UPLOAD -->
-
+                <!-- File Upload -->
                 <div style="margin-top:36px;">
-
-                    <div class="upload-zone">
-
-                        <input type="file"
-                               name="audio_file"
-                               accept="audio/*">
-
-                        <div class="upload-icon">
-
-                            🎤
-
-                        </div>
-
-                        <div class="upload-title">
-
-                            Drag & Drop Audio Files
-
-                        </div>
-
-                        <div class="upload-desc">
-
-                            Upload MP3, WAV, or M4A healthcare recordings
-                            securely for AI transcription.
-
-                        </div>
-
+                    <div class="upload-zone" id="uploadZone">
+                        <input type="file" name="audio_file" id="audioFileInput" accept="audio/*">
+                        <div class="upload-icon">🎤</div>
+                        <div class="upload-title">Drag & Drop Audio Files</div>
+                        <div class="upload-desc">Upload MP3, WAV, M4A or WebM recordings for AI transcription.</div>
+                        <div class="file-selected" id="fileSelectedMsg" style="display:none;"></div>
                     </div>
-
                 </div>
 
-                <div class="divider">
+                <div class="divider">OR RECORD LIVE AUDIO</div>
 
-                    OR RECORD LIVE AUDIO
-
-                </div>
-
-                <!-- RECORDING -->
-
+                <!-- Live Recording -->
                 <div class="record-box">
-
                     <div class="record-top">
-
-                        <div class="record-title">
-
-                            🎙 Live Microphone Recording
-
+                        <div class="record-title">🎙 Live Microphone Recording</div>
+                        <div class="record-status">
+                            <div class="record-dot" id="recordDot"></div>
+                            <span id="statusText">Ready to record</span>
                         </div>
-
-                        <div class="record-status"
-                             id="statusWrap">
-
-                            <div class="record-dot"></div>
-
-                            <span id="statusText">
-
-                                Ready to record
-
-                            </span>
-
-                        </div>
-
                     </div>
-
                     <div class="wave-box">
-
                         <div class="wave-animation">
-
+                            <div class="wave-bar"></div><div class="wave-bar"></div>
+                            <div class="wave-bar"></div><div class="wave-bar"></div>
+                            <div class="wave-bar"></div><div class="wave-bar"></div>
                             <div class="wave-bar"></div>
-                            <div class="wave-bar"></div>
-                            <div class="wave-bar"></div>
-                            <div class="wave-bar"></div>
-                            <div class="wave-bar"></div>
-                            <div class="wave-bar"></div>
-                            <div class="wave-bar"></div>
-
                         </div>
-
                     </div>
-
                     <div class="record-buttons">
-
-                        <button type="button"
-                                class="record-btn start-btn"
-                                id="startBtn">
-
-                            ▶ Start Recording
-
-                        </button>
-
-                        <button type="button"
-                                class="record-btn stop-btn"
-                                id="stopBtn"
-                                disabled>
-
-                            ■ Stop Recording
-
-                        </button>
-
+                        <button type="button" class="record-btn start-btn" id="startBtn">▶ Start Recording</button>
+                        <button type="button" class="record-btn stop-btn" id="stopBtn" disabled>■ Stop Recording</button>
                     </div>
-
-                    <audio id="audioPlayback"
-                           controls></audio>
-
+                    <audio id="audioPlayback" controls style="display:none;"></audio>
                 </div>
 
-                <!-- HIDDEN AUDIO -->
+                <!-- Hidden field for recorded audio base64 -->
+                <input type="hidden" name="recorded_audio" id="recordedAudioField">
 
-                <input type="hidden"
-                       name="recorded_audio"
-                       id="recordedAudio">
-
-                <!-- SUBMIT -->
-
-                <button type="submit"
-                        class="submit-btn">
-
+                <button type="submit" class="submit-btn" id="submitBtn">
                     🚀 Upload & Generate Clinical Report
-
                 </button>
-
-
-    <div id="processingOverlay" style="display:none;position:fixed;top:0;left:0;
-    width:100%;height:100%;background:rgba(10,22,40,0.95);z-index:9999;
-    flex-direction:column;align-items:center;justify-content:center;">
-  <div style="font-size:48px;margin-bottom:20px;">🎙️</div>
-  <div style="color:white;font-size:22px;font-weight:700;margin-bottom:12px;">
-    Processing Audio...
-  </div>
-  <div style="color:#94a3b8;font-size:14px;margin-bottom:30px;">
-    Transcribing and generating clinical report
-  </div>
-  <div style="width:300px;height:6px;background:#1e293b;border-radius:3px;">
-    <div id="progressBar" style="width:0%;height:100%;background:#14b8a6;
-        border-radius:3px;transition:width 0.5s;"></div>
-  </div>
-</div>
-
-<script>
-// Show overlay on form submit
-document.querySelector("form").addEventListener("submit", function() {
-    const overlay = document.getElementById('processingOverlay');
-    overlay.style.display = 'flex';   // ← show ONLY on submit
-    let progress = 0;
-    const interval = setInterval(() => {
-        progress += Math.random() * 8;
-        if (progress > 90) progress = 90;
-        document.getElementById('progressBar').style.width = progress + '%';
-    }, 800);
-});
-</script>
             </form>
-
         </div>
-
-        <!-- SIDE -->
 
         <div class="side-column">
-
             <div class="side-card">
-
-                <div class="side-title">
-
-                    ⚡ AI Workflow
-
-                </div>
-
+                <div class="side-title">⚡ AI Workflow</div>
                 <div class="workflow">
-
-                    <div class="workflow-step">
-
-                        <div class="workflow-icon">
-                            🎤
-                        </div>
-
-                        <div>
-
-                            <div class="workflow-title">
-
-                                Upload Audio
-
-                            </div>
-
-                            <div class="workflow-desc">
-
-                                Upload or record doctor–patient
-                                healthcare conversations.
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="workflow-step">
-
-                        <div class="workflow-icon">
-                            🤖
-                        </div>
-
-                        <div>
-
-                            <div class="workflow-title">
-
-                                AI Transcription
-
-                            </div>
-
-                            <div class="workflow-desc">
-
-                                Whisper AI converts speech into
-                                accurate medical text.
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="workflow-step">
-
-                        <div class="workflow-icon">
-                            🩺
-                        </div>
-
-                        <div>
-
-                            <div class="workflow-title">
-
-                                NLP Analysis
-
-                            </div>
-
-                            <div class="workflow-desc">
-
-                                Clinical entities and medical
-                                summaries are generated.
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="workflow-step">
-
-                        <div class="workflow-icon">
-                            📄
-                        </div>
-
-                        <div>
-
-                            <div class="workflow-title">
-
-                                Final Report
-
-                            </div>
-
-                            <div class="workflow-desc">
-
-                                Export professional prescriptions
-                                and healthcare documents.
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
+                    <div class="workflow-step"><div class="workflow-icon">🎤</div><div><div class="workflow-title">Upload Audio</div><div class="workflow-desc">Upload or record doctor–patient healthcare conversations.</div></div></div>
+                    <div class="workflow-step"><div class="workflow-icon">🤖</div><div><div class="workflow-title">AI Transcription</div><div class="workflow-desc">Whisper AI converts speech into accurate medical text.</div></div></div>
+                    <div class="workflow-step"><div class="workflow-icon">🩺</div><div><div class="workflow-title">NLP Analysis</div><div class="workflow-desc">Clinical entities and medical summaries are generated.</div></div></div>
+                    <div class="workflow-step"><div class="workflow-icon">📄</div><div><div class="workflow-title">Final Report</div><div class="workflow-desc">Export professional prescriptions and healthcare documents.</div></div></div>
                 </div>
-
             </div>
-
             <div class="side-card">
-
-                <div class="side-title">
-
-                    🔒 Security & AI
-
-                </div>
-
+                <div class="side-title">🔒 Security & AI</div>
                 <div class="workflow">
-
-                    <div class="workflow-step">
-
-                        <div class="workflow-icon">
-                            🔐
-                        </div>
-
-                        <div>
-
-                            <div class="workflow-title">
-
-                                Encrypted Storage
-
-                            </div>
-
-                            <div class="workflow-desc">
-
-                                Secure healthcare audio processing
-                                and storage system.
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <div class="workflow-step">
-
-                        <div class="workflow-icon">
-                            ☁
-                        </div>
-
-                        <div>
-
-                            <div class="workflow-title">
-
-                                AI Processing
-
-                            </div>
-
-                            <div class="workflow-desc">
-
-                                Whisper AI + Medical NLP pipeline.
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
+                    <div class="workflow-step"><div class="workflow-icon">🔐</div><div><div class="workflow-title">Encrypted Storage</div><div class="workflow-desc">Secure healthcare audio processing and storage system.</div></div></div>
+                    <div class="workflow-step"><div class="workflow-icon">☁</div><div><div class="workflow-title">AI Processing</div><div class="workflow-desc">Whisper AI + Medical NLP pipeline.</div></div></div>
                 </div>
-
             </div>
-
         </div>
-
     </div>
+</div>
 
+<!-- Processing Overlay -->
+<div id="processingOverlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(8,15,30,0.96);z-index:9999;flex-direction:column;align-items:center;justify-content:center;">
+    <div style="position:relative;width:100px;height:100px;margin-bottom:30px;">
+        <div style="position:absolute;inset:0;border-radius:50%;background:rgba(20,184,166,0.15);animation:overlayPulse 1.5s infinite;"></div>
+        <div style="position:absolute;inset:10px;border-radius:50%;background:rgba(20,184,166,0.25);animation:overlayPulse 1.5s infinite 0.3s;"></div>
+        <div style="position:absolute;inset:20px;border-radius:50%;background:#14b8a6;display:flex;align-items:center;justify-content:center;font-size:28px;">🎙️</div>
+    </div>
+    <div style="color:white;font-size:24px;font-weight:700;margin-bottom:10px;">Processing Audio</div>
+    <div id="processingMsg" style="color:#94a3b8;font-size:15px;margin-bottom:32px;min-height:24px;">📤 Uploading audio...</div>
+    <div style="width:320px;height:6px;background:#1e293b;border-radius:3px;overflow:hidden;margin-bottom:16px;">
+        <div id="progressBar" style="width:5%;height:100%;background:linear-gradient(90deg,#14b8a6,#3b82f6);border-radius:3px;transition:width 0.8s ease;"></div>
+    </div>
+    <div style="color:#475569;font-size:13px;">Please wait — this may take 20–60 seconds</div>
 </div>
 
 <script>
 let mediaRecorder;
-let audioChunks = [];
-let audioBlob;
-let isRecorded = false;
+let audioChunks  = [];
+let audioBlob    = null;
+let isRecorded   = false;
+let seconds      = 0;
+let recordTimer;
 
-const startBtn      = document.getElementById("startBtn");
-const stopBtn       = document.getElementById("stopBtn");
-const audioPlayback = document.getElementById("audioPlayback");
+const startBtn       = document.getElementById('startBtn');
+const stopBtn        = document.getElementById('stopBtn');
+const audioPlayback  = document.getElementById('audioPlayback');
+const statusText     = document.getElementById('statusText');
+const recordDot      = document.getElementById('recordDot');
+const audioFileInput = document.getElementById('audioFileInput');
+const fileSelectedMsg= document.getElementById('fileSelectedMsg');
 
-function setStatus(msg) {
-    const el = document.getElementById("status") ||
-               document.getElementById("recordingStatus");
-    if (el) el.innerHTML = msg;
-}
-
-if (startBtn) {
-    startBtn.addEventListener("click", async () => {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(stream);
-            audioChunks = [];
-            mediaRecorder.start();
-            setStatus("🔴 Recording...");
-            startBtn.disabled = true;
-            stopBtn.disabled  = false;
-
-            mediaRecorder.addEventListener("dataavailable", e => {
-                if (e.data.size > 0) audioChunks.push(e.data);
-            });
-
-            mediaRecorder.addEventListener("stop", () => {
-                audioBlob = new Blob(audioChunks, { type: "audio/webm" });
-                if (audioPlayback) audioPlayback.src = URL.createObjectURL(audioBlob);
-                isRecorded = true;
-                setStatus("✅ Ready to upload");
-
-                // Convert to base64 and store in hidden field
-                const reader = new FileReader();
-                reader.readAsDataURL(audioBlob);
-                reader.onloadend = () => {
-                    const hidden = document.getElementById("recordedAudio");
-                    if (hidden) hidden.value = reader.result;
-                };
-            });
-        } catch (err) {
-            alert("Microphone error: " + err.message);
-        }
-    });
-}
-
-if (stopBtn) {
-    stopBtn.addEventListener("click", () => {
-        if (mediaRecorder && mediaRecorder.state !== "inactive") {
-            mediaRecorder.stop();
-            mediaRecorder.stream.getTracks().forEach(t => t.stop());
-        }
-        startBtn.disabled = false;
-        stopBtn.disabled  = true;
-    });
-}
-
-// On submit: if recorded, inject as file; if uploaded file exists, use that
-document.querySelector("form").addEventListener("submit", function(e) {
-    const fileInput    = document.querySelector('input[name="audio_file"]');
-    const hasUpload    = fileInput && fileInput.files && fileInput.files.length > 0;
-    const hasRecording = isRecorded && audioBlob;
-
-    if (!hasUpload && hasRecording) {
-        // Use recorded audio — inject as file
-        e.preventDefault();
-        const file = new File([audioBlob], "recorded_audio.webm", { type: "audio/webm" });
-        const dt   = new DataTransfer();
-        dt.items.add(file);
-        fileInput.files = dt.files;
-        this.submit();
-        return;
+// Show file name when selected
+audioFileInput.addEventListener('change', function() {
+    if (this.files && this.files[0]) {
+        fileSelectedMsg.textContent = '✅ Selected: ' + this.files[0].name;
+        fileSelectedMsg.style.display = 'block';
+        // Clear any recording if file is selected
+        isRecorded = false;
+        audioBlob  = null;
+        document.getElementById('recordedAudioField').value = '';
     }
-
-    if (!hasUpload && !hasRecording) {
-        e.preventDefault();
-        alert("Please upload an audio file or record live audio first.");
-        return;
-    }
-    // hasUpload = true → normal submit, no intervention needed
 });
-</script>
 
+function setStatus(msg, isRecording) {
+    statusText.textContent = msg;
+    recordDot.style.background = isRecording ? '#ef4444' : (isRecorded ? '#22c55e' : '#94a3b8');
+    if (isRecording) {
+        recordDot.style.animation = 'wave 1s infinite';
+    } else {
+        recordDot.style.animation = 'none';
+    }
+}
+
+function formatTime(s) {
+    return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+}
+
+// ── START RECORDING ──────────────────────────────────────────────────────────
+startBtn.addEventListener('click', async () => {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl:  true,
+                channelCount:     1,
+            }
+        });
+
+        const mimeType = ['audio/webm;codecs=opus','audio/webm','audio/ogg'].find(
+            t => MediaRecorder.isTypeSupported(t)
+        ) || '';
+
+        mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+        audioChunks   = [];
+        seconds       = 0;
+        isRecorded    = false;
+        audioBlob     = null;
+
+        mediaRecorder.ondataavailable = e => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+            clearInterval(recordTimer);
+            stream.getTracks().forEach(t => t.stop());
+
+            const type   = mediaRecorder.mimeType || 'audio/webm';
+            audioBlob    = new Blob(audioChunks, { type });
+            isRecorded   = true;
+
+            // Show playback
+            audioPlayback.src     = URL.createObjectURL(audioBlob);
+            audioPlayback.style.display = 'block';
+
+            // Convert to base64 and store in hidden field
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                document.getElementById('recordedAudioField').value = reader.result;
+                setStatus('✅ ' + formatTime(seconds) + ' recorded — ready to upload', false);
+            };
+            reader.readAsDataURL(audioBlob);
+
+            // Clear file input so recording takes priority
+            audioFileInput.value = '';
+            fileSelectedMsg.style.display = 'none';
+        };
+
+        mediaRecorder.start(500);
+        setStatus('🔴 Recording... 0:00', true);
+        startBtn.disabled = true;
+        stopBtn.disabled  = false;
+
+        recordTimer = setInterval(() => {
+            seconds++;
+            setStatus('🔴 Recording... ' + formatTime(seconds), true);
+        }, 1000);
+
+    } catch (err) {
+        if (err.name === 'NotAllowedError') {
+            alert('Microphone permission denied. Please allow microphone access in your browser settings.');
+        } else {
+            alert('Recording error: ' + err.message);
+        }
+    }
+});
+
+// ── STOP RECORDING ────────────────────────────────────────────────────────────
+stopBtn.addEventListener('click', () => {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+    }
+    clearInterval(recordTimer);
+    startBtn.disabled = false;
+    stopBtn.disabled  = true;
+});
+
+// ── FORM SUBMIT ───────────────────────────────────────────────────────────────
+document.getElementById('mainForm').addEventListener('submit', function(e) {
+    const hasFile      = audioFileInput.files && audioFileInput.files.length > 0;
+    const hasRecording = isRecorded && document.getElementById('recordedAudioField').value !== '';
+
+    if (!hasFile && !hasRecording) {
+        e.preventDefault();
+        alert('Please upload an audio file or record live audio first.');
+        return;
+    }
+
+    // Show processing overlay
+    showProcessing();
+    // Let the form submit normally — no fetch needed
+});
+
+// ── PROCESSING OVERLAY ────────────────────────────────────────────────────────
+function showProcessing() {
+    document.getElementById('processingOverlay').style.display = 'flex';
+    document.getElementById('submitBtn').disabled = true;
+    const bar   = document.getElementById('progressBar');
+    const msgEl = document.getElementById('processingMsg');
+    const steps = [
+        { pct: 15, msg: '📤 Uploading audio...',          delay: 500   },
+        { pct: 35, msg: '🎙️ Transcribing speech...',      delay: 4000  },
+        { pct: 60, msg: '🧠 Analyzing conversation...',   delay: 8000  },
+        { pct: 80, msg: '🩺 Extracting clinical data...',  delay: 12000 },
+        { pct: 92, msg: '📝 Generating report...',        delay: 16000 },
+    ];
+    steps.forEach(({ pct, msg, delay }) => {
+        setTimeout(() => {
+            if (bar)   bar.style.width = pct + '%';
+            if (msgEl) msgEl.innerHTML = msg;
+        }, delay);
+    });
+}
+</script>
 {% endblock %}

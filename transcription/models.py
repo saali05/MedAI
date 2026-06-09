@@ -54,6 +54,8 @@ class ClinicalDocument(models.Model):
     is_approved    = models.BooleanField(default=False)
     created_at     = models.DateTimeField(auto_now_add=True)
     updated_at     = models.DateTimeField(auto_now=True)
+    present_illness = models.TextField(blank=True)
+    vitals = models.TextField(blank=True)
 
     def __str__(self):
         return f"ClinicalDoc #{self.pk} — {self.patient_name}"
@@ -63,7 +65,6 @@ class ClinicalDocument(models.Model):
 
 class Transcription(models.Model):
     audio_file           = models.FileField(upload_to='audio/')
-    patient_name         = models.CharField(max_length=255, blank=True, default='')
     created_at           = models.DateTimeField(auto_now_add=True)
 
     # Full conversation with speaker labels stored as JSON
@@ -86,17 +87,3 @@ class Transcription(models.Model):
     def __str__(self):
         return f"Transcription #{self.id} — {self.patient_name or 'Unknown'} — {self.created_at:%Y-%m-%d %H:%M}"
     
-class DoctorProfile(models.Model):
-    user          = models.OneToOneField(User, on_delete=models.CASCADE, related_name='doctorprofile')
-    full_name     = models.CharField(max_length=200, blank=True)
-    qualification = models.CharField(max_length=200, blank=True, default='MBBS, MD (Medicine)')
-    reg_number    = models.CharField(max_length=100, blank=True)
-    hospital      = models.CharField(max_length=200, blank=True)
-
-    def __str__(self):
-        return f"Dr. {self.full_name or self.user.username}"
-
-@receiver(post_save, sender=User)
-def create_doctor_profile(sender, instance, created, **kwargs):
-    if created:
-        DoctorProfile.objects.get_or_create(user=instance)
